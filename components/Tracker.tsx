@@ -5,10 +5,18 @@ import { CheckCheck, CircleDot } from "lucide-react";
 
 const Tracker = ({ status }: { status: Order["orderStatus"] }) => {
   const idx = Math.max(0, statusIndex(status));
+  const compactLabels: Partial<Record<Order["orderStatus"], string>> = {
+    PENDING: "Placed",
+    ACCEPTED: "Accept",
+    PREPARING: "Prep",
+    READY: "Ready",
+    SERVED: "Served",
+    COMPLETED: "Done",
+  };
 
   return (
     <div className="border-t border-border bg-background px-2 py-5">
-      <div className="relative flex items-start justify-between flex-wrap">
+      <div className="relative flex flex-wrap items-start justify-between">
         <div className="absolute left-5 right-5 top-4 h-0.5 bg-border" />
         <div
           className="absolute left-5 top-4 h-0.5 bg-primary transition-all"
@@ -24,7 +32,7 @@ const Tracker = ({ status }: { status: Order["orderStatus"] }) => {
           return (
             <div
               key={step.key}
-              className="relative z-10 flex flex-1 flex-col items-center gap-1.5"
+              className="relative z-10 flex min-w-0 flex-1 flex-col items-center gap-1.5"
             >
               <div
                 className={cn(
@@ -45,7 +53,7 @@ const Tracker = ({ status }: { status: Order["orderStatus"] }) => {
               </div>
               <p
                 className={cn(
-                  "text-[10px] font-semibold uppercase tracking-wider",
+                  "w-full whitespace-nowrap text-center text-[8px] font-semibold uppercase leading-tight sm:text-[10px] sm:tracking-wider",
                   current
                     ? "text-primary"
                     : done
@@ -53,7 +61,8 @@ const Tracker = ({ status }: { status: Order["orderStatus"] }) => {
                       : "text-muted-foreground",
                 )}
               >
-                {step.label}
+                <span className="sm:hidden">{compactLabels[step.key]}</span>
+                <span className="hidden sm:inline">{step.label}</span>
               </p>
               {current && (
                 <span className="flex items-center gap-1 text-[10px] text-primary">

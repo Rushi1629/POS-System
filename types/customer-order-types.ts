@@ -1,4 +1,12 @@
-import { CheckCheck, ChefHat, Receipt, ShoppingBag, Sparkles, Truck, Utensils } from "lucide-react";
+import {
+  CheckCheck,
+  ChefHat,
+  ClipboardList,
+  ShoppingBag,
+  Sparkles,
+  Truck,
+  Utensils,
+} from "lucide-react";
 
 export type MenuItem = {
   id: string;
@@ -60,7 +68,7 @@ export const STEPS: Array<{
   label: string;
   icon: React.ElementType;
 }> = [
-  { key: "PENDING", label: "Placed", icon: Receipt },
+  { key: "PENDING", label: "Placed", icon: ClipboardList },
   { key: "ACCEPTED", label: "Accepted", icon: CheckCheck },
   { key: "PREPARING", label: "Preparing", icon: ChefHat },
   { key: "READY", label: "Ready", icon: Sparkles },
