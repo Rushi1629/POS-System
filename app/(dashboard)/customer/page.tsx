@@ -515,7 +515,7 @@ export default function CustomerDashboard() {
         {!searchQuery && (
           <div
             ref={categoryScrollRef}
-            className="flex gap-2 px-4 pb-3 overflow-x-auto scrollbar-hide pl-0 mb-2"
+            className="flex gap-2 p-5 overflow-x-auto scrollbar-hide pl-0 mb-2"
           >
             {categories.map((cat) => (
               <CategoryPill
