@@ -37,13 +37,20 @@ export default function DashboardLayout({
   const table = tableData;
 
   useEffect(() => {
+    if (pathname.startsWith("/customer/cart")) return;
+    let mounted = true;
+
     const load = async () => {
       const items = await loadCartFromDB(tableToken ?? undefined);
+      if (!mounted) return;
       dispatch(setCartAction(items));
     };
 
     load();
-  }, [tableToken]);
+    return () => {
+      mounted = false;
+    };
+  }, [dispatch, pathname, tableToken]);
 
   const handleRefresh = async () => {
     // Refreshes all active data currently shown on screen (orders, tables, etc.)

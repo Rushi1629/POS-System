@@ -46,6 +46,7 @@ interface OrderSummaryProps {
   orderNotes?: string;
   onOrderNotesChange?: (notes: string) => void;
   isPlacingOrder?: boolean;
+  canPlaceOrder?: boolean;
   onPlaceOrder?: () => void;
 }
 
@@ -57,6 +58,7 @@ const OrderSummary = (props: OrderSummaryProps) => {
     orderNotes = "",
     onOrderNotesChange,
     isPlacingOrder = false,
+    canPlaceOrder = itemCount > 0,
     onPlaceOrder,
   } = props;
 
@@ -161,7 +163,7 @@ const OrderSummary = (props: OrderSummaryProps) => {
       <Button
         className="w-full mt-5 h-12 text-base font-semibold rounded-xl bg-[#e66b19] text-primary-foreground hover:bg-[#e66b19]/90 shadow-lg shadow-[#e66b19]/20"
         onClick={onPlaceOrder}
-        disabled={isPlacingOrder || itemCount === 0 || !onPlaceOrder}
+        disabled={isPlacingOrder || !canPlaceOrder || !onPlaceOrder}
       >
         <ShoppingBag className="h-5 w-5 mr-2" />
         {isPlacingOrder ? "Placing order..." : "Place Order"}

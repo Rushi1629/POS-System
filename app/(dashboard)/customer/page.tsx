@@ -206,6 +206,17 @@ export default function CustomerDashboard() {
     return Object.values(cart).reduce((sum, item) => sum + item.quantity, 0);
   }, [cart]);
 
+  const hasPendingCartChange = useMemo(
+    () =>
+      Object.values(cart).some(
+        (item) =>
+          item.quantity > 0 ||
+          item.quantity !== (item.originalQuantity ?? item.quantity) ||
+          !!item.isUpdated,
+      ),
+    [cart],
+  );
+
   const totalCartPrice = useMemo(() => {
     return Object.values(cart).reduce(
       (sum, item) =>
@@ -670,7 +681,7 @@ export default function CustomerDashboard() {
           )}
         </div>
 
-        {totalCartItems > 0 && (
+        {hasPendingCartChange && (
           <motion.div
             initial={{ y: 80 }}
             animate={{ y: 0 }}

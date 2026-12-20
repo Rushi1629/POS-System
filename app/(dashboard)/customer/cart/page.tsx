@@ -3,14 +3,14 @@
 import OrderSummary from "@/components/OrderSummary";
 import CartItemCard from "@/components/CartItemCard";
 
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector, useDispatch, useStore } from "react-redux";
 import { RootState } from "@/store/store";
 import {
   addItemAction,
   removeItemAction,
 } from "@/store/cart/cartSlice";
 import { useMemo, useState, useCallback, useEffect } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useFetchTableByTokenCustomer } from "@/client/hooks/useCustomer";
 import { useCreateOrder, useFetchActiveOrders } from "@/client/hooks/useOrder";
 import { clearCartDB, loadCartFromDB, saveCartToDB } from "@/lib/db";
@@ -70,29 +70,119 @@ const mapOrdersToCart = (orders: any): Record<string, CartItem> => {
 
 const CartView = () => {
   const dispatch = useDispatch();
-  const router = useRouter();
+  const store = useStore<RootState>();
   const searchParams = useSearchParams();
   const tableToken = searchParams?.get("tableToken");
 
   const [hasMounted, setHasMounted] = useState(false);
+  const [loadedCartToken, setLoadedCartToken] = useState<string | null>(null);
+  const isCartLoaded = !tableToken || loadedCartToken === tableToken;
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
 
-  const { data: tableData } = useFetchTableByTokenCustomer(tableToken);
-  const { data: ActiveOrders, refetch: refetchActiveOrders } =
-    useFetchActiveOrders();
-
-  useEffect(() => {
-    if (!ActiveOrders) return;
-
-    const mappedCart = mapOrdersToCart(ActiveOrders);
-
-    dispatch(setCartAction(mappedCart));
-  }, [ActiveOrders]);
+  const {
+    data: tableData,
+    isFetched: isTableFetched,
+    isError: isTableError,
+  } = useFetchTableByTokenCustomer(tableToken);
+  const {
+    data: ActiveOrders,
+    refetch: refetchActiveOrders,
+    isFetched: areOrdersFetched,
+    isError: areOrdersInError,
+  } = useFetchActiveOrders({ enabled: !!tableToken });
 
   const tableId = tableData?.id;
+
+  useEffect(() => {
+    if (!hasMounted || !tableToken) return;
+    if (!isTableFetched || !areOrdersFetched) return;
+    let mounted = true;
+
+    const loadCart = async () => {
+      const localCart = await loadCartFromDB(tableToken ?? undefined);
+      if (!mounted) return;
+
+      const canUseOrders =
+        !!tableId && !isTableError && !areOrdersInError && !!ActiveOrders;
+      const ordersForTable = canUseOrders
+        ? ActiveOrders.filter(
+            (order) => String(order.tableId) === String(tableId),
+          )
+        : [];
+      const mergedCart = canUseOrders
+        ? mapOrdersToCart(ordersForTable)
+        : { ...localCart };
+
+      if (canUseOrders) {
+        const cartForMerge = { ...localCart };
+
+        Object.values(store.getState().cart.items).forEach((item) => {
+          if (!item.orderItemId) return;
+
+          const cartKey = item.cartKey ?? getCartKey(String(item.id));
+          const orderFromApi = mergedCart[cartKey];
+          const hasPendingChange =
+            item.quantity !== (orderFromApi?.quantity ?? item.originalQuantity) ||
+            item.isUpdated;
+
+          if (
+            hasPendingChange &&
+            orderFromApi?.orderItemId === item.orderItemId
+          ) {
+            cartForMerge[cartKey] = item;
+          }
+        });
+
+        Object.values(cartForMerge).forEach((item) => {
+          const cartKey = item.cartKey ?? getCartKey(String(item.id));
+          const orderFromApi = mergedCart[cartKey];
+          const matchesExistingOrder =
+            !!item.orderItemId &&
+            orderFromApi?.orderItemId === item.orderItemId;
+          const isNewItem = !item.orderItemId && !orderFromApi;
+          const hasPendingChange = matchesExistingOrder
+            ? item.quantity !== orderFromApi.quantity || item.isUpdated
+            : isNewItem;
+
+          if (hasPendingChange) {
+            mergedCart[cartKey] = {
+              ...orderFromApi,
+              ...item,
+              cartKey,
+              originalQuantity:
+                matchesExistingOrder
+                  ? orderFromApi?.quantity ??
+                    item.originalQuantity ??
+                    item.quantity
+                  : item.originalQuantity ?? item.quantity,
+            };
+          }
+        });
+      }
+
+      dispatch(setCartAction(mergedCart));
+      setLoadedCartToken(tableToken);
+    };
+
+    loadCart();
+    return () => {
+      mounted = false;
+    };
+  }, [
+    ActiveOrders,
+    areOrdersFetched,
+    areOrdersInError,
+    dispatch,
+    hasMounted,
+    isTableError,
+    isTableFetched,
+    store,
+    tableId,
+    tableToken,
+  ]);
 
   const cart = useSelector((state: RootState) => state.cart?.items ?? {});
 
@@ -108,12 +198,6 @@ const CartView = () => {
     useCreateOrder();
 
   const handlePlaceOrder = useCallback(async () => {
-    if (items.length === 0) {
-      setOrderError("Your cart is empty.");
-      setOrderSuccess("");
-      return;
-    }
-
     if (!tableId) {
       setOrderError(
         "Unable to place order. Please open the cart from a table QR or refresh the page.",
@@ -126,18 +210,19 @@ const CartView = () => {
     try {
       const orderItemsPayload = items
         .filter((item) => {
-          const isCancelled = item.quantity === 0;
           const isExisting = item.orderItemId !== undefined && item.orderItemId !== null;
           const qtyChanged =
             typeof item.originalQuantity === "number" &&
             item.quantity !== item.originalQuantity;
 
-          return !isExisting || isCancelled || qtyChanged || !!item.isUpdated;
+          if (!isExisting) return item.quantity > 0;
+
+          return item.quantity === 0 || qtyChanged || !!item.isUpdated;
         })
         .map((item) => {
-          const isCancelled = item.quantity === 0;
           const isExisting =
             item.orderItemId !== undefined && item.orderItemId !== null;
+          const isCancelled = isExisting && item.quantity === 0;
 
           return {
             menuItemId: item.id,
@@ -151,14 +236,19 @@ const CartView = () => {
               : {}),
             ...(isCancelled && { isCancelled: true }),
             notes: item.notes || undefined,
-            orderSubMenuItems: Array.isArray(item.extras)
-              ? item.extras.map((e) => ({
+            orderSubMenuItems: isCancelled
+              ? []
+              : (item.extras ?? []).map((e) => ({
                   subMenuItemId: e.id,
                   quantity: e.quantity || 1,
-                }))
-              : [],
+                })),
           };
         });
+
+      if (orderItemsPayload.length === 0) {
+        setOrderError("There are no order changes to submit.");
+        return;
+      }
 
       await placeOrder({
         tableId,
@@ -173,13 +263,13 @@ const CartView = () => {
       toast.error(err?.message ?? "Failed to place order. Please try again.");
       setOrderSuccess("");
     }
-  }, [items, placeOrder, tableId, router, orderNotes]);
+  }, [items, placeOrder, tableId, orderNotes, tableToken, refetchActiveOrders]);
 
   const { subtotal, totalQty } = useMemo(() => {
     
     return items.reduce(
       (acc, item) => {
-        const baseTotal = Number(item.price) * item.quantity;
+        if (item.quantity <= 0) return acc;
 
         const extrasPerItem =
           (item.extras?.reduce((sum, e) => sum + e.price * e.quantity, 0) ||
@@ -197,34 +287,28 @@ const CartView = () => {
   }, [items]);
 
   useEffect(() => {
-    if (!hasMounted) return;
-    let mounted = true;
-    const load = async () => {
-      const itemsFromDB = await loadCartFromDB(tableToken ?? undefined);
-      if (!mounted) return;
-      if (itemsFromDB && Object.keys(itemsFromDB).length > 0) {
-        dispatch(setCartAction(itemsFromDB));
-      }
-    };
-
-    load();
-    return () => {
-      mounted = false;
-    };
-  }, [tableToken, hasMounted]);
-
-  useEffect(() => {
-    if (!hasMounted) return;
+    if (!hasMounted || !isCartLoaded || !tableToken) return;
     saveCartToDB(cart, tableToken ?? undefined);
-  }, [cart, tableToken, hasMounted]);
+  }, [cart, tableToken, hasMounted, isCartLoaded]);
 
-  if (!hasMounted) {
+  if (!hasMounted || (tableToken && !isCartLoaded)) {
     return <ApiLoader message="Loading your Cart items..." />;
   }
 
   if (isPlacingOrder) {
     return <ApiLoader message="Placing your order..." />;
   }
+
+  const hasChangesToSubmit = items.some((item) => {
+    const isExisting = item.orderItemId !== undefined && item.orderItemId !== null;
+    if (!isExisting) return item.quantity > 0;
+
+    return (
+      item.quantity === 0 ||
+      item.quantity !== (item.originalQuantity ?? item.quantity) ||
+      !!item.isUpdated
+    );
+  });
 
   return (
     <div className="flex flex-col xl:flex-row gap-8 pt-6 lg:pt-8">
@@ -263,6 +347,7 @@ const CartView = () => {
           orderNotes={orderNotes}
           onOrderNotesChange={setOrderNotes}
           isPlacingOrder={isPlacingOrder}
+          canPlaceOrder={hasChangesToSubmit}
           onPlaceOrder={handlePlaceOrder}
         />
         {orderError ? (
