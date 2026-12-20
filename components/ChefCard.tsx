@@ -64,40 +64,51 @@ const ChefCard = ({
           return (
             <div
               key={item.id}
-              className="group/item flex items-center gap-3 rounded-xl border border-border/60 bg-muted/40 p-3 transition-colors hover:bg-muted"
+              className="group/item flex flex-wrap items-center gap-2 rounded-xl border border-border/60 bg-muted/40 p-3 transition-colors hover:bg-muted sm:gap-3"
             >
               <span className={cn("h-2 w-2 shrink-0 rounded-full", s.dot)} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2">
+
+              {/* Menu name and quantity */}
+              <div className="min-w-0 flex-[1_1_55%]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <p
                     className={cn(
-                      "truncate text-sm font-semibold",
+                      "min-w-0 whitespace-normal wrap-break-word text-sm font-semibold",
                       isItemCancelled &&
                         "line-through text-muted-foreground opacity-70",
                     )}
                   >
                     {item.name}
                   </p>
-                  <span className="text-xs font-medium text-muted-foreground">
+
+                  <span className="shrink-0 whitespace-nowrap text-xs font-medium text-muted-foreground">
                     ×{item.qty}
                   </span>
+
                   {isCancelled && (
-                    <span className="text-[10px] font-semibold text-red-500">
+                    <span className="shrink-0 text-[10px] font-semibold text-red-500">
                       Cancelled
                     </span>
                   )}
                 </div>
+
                 {item.note && (
-                  <p className="mt-0.5 flex items-center gap-1 text-[11px] text-amber-600 dark:text-amber-300">
-                    <StickyNote className="h-3 w-3" />
+                  <p className="mt-0.5 flex items-start gap-1 wrap-break-word text-[11px] text-amber-600 dark:text-amber-300">
+                    <StickyNote className="mt-0.5 h-3 w-3 shrink-0" />
                     {item.note}
                   </p>
                 )}
               </div>
-              <Badge variant="outline" className={cn("border", s.chip)}>
-                {s.label}
-              </Badge>
-              <div className="flex items-center gap-1">
+
+              {/* Status */}
+              <div className="ml-auto shrink-0">
+                <Badge variant="outline" className={cn("border", s.chip)}>
+                  {s.label}
+                </Badge>
+              </div>
+
+              {/* Action buttons */}
+              <div className="flex shrink-0 items-center gap-1">
                 {!isCancelled && (
                   <Button
                     disabled={!!loadingItems[item.id]}
