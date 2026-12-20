@@ -18,7 +18,8 @@ export default function AuthInitializer({ children }: Props) {
   const dispatch = useAppDispatch();
   const [authorizedPath, setAuthorizedPath] = useState<string | null>(null);
 
-  const isPublicCustomerRoute = pathname.startsWith("/customer");
+  const isPublicCustomerRoute =
+    pathname.startsWith("/customer") || pathname.startsWith("/customer-order");
 
   const {
     data: user,
@@ -97,7 +98,12 @@ export default function AuthInitializer({ children }: Props) {
 
   }, [pathname, user, isLoading, isError, router]);
 
-  const publicPaths = ["/customer", "/login", "/register"];
+  const publicPaths = [
+    "/customer",
+    "/customer-order",
+    "/login",
+    "/register",
+  ];
   const isPublicRoute =
     pathname === "/" ||
     publicPaths.some(

@@ -17,7 +17,7 @@ export const useCreateOrder = () => {
   });
 };
 
-export const useFetchActiveOrders = () => {
+export const useFetchActiveOrders = (options?: { enabled?: boolean }) => {
   return useQuery({
     queryKey: ["active-orders"],
     queryFn: fetchAllOrders,
@@ -25,6 +25,7 @@ export const useFetchActiveOrders = () => {
     refetchOnWindowFocus: false,
     retry: false,
     staleTime: 0,
+    enabled: options?.enabled ?? true,
   });
 };
 

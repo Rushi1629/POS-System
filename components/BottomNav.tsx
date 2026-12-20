@@ -132,7 +132,10 @@ export default function BottomNav() {
   const searchParams = useSearchParams();
   const tableToken = searchParams?.get("tableToken");
 
-  if (pathname.startsWith("/customer")) {
+  if (
+    pathname.startsWith("/customer") ||
+    pathname.startsWith("/customer-order")
+  ) {
     return tableToken ? (
       <CustomerBottomNav pathname={pathname} tableToken={tableToken} />
     ) : null;

@@ -27,14 +27,14 @@ function isActive(s: Order["orderStatus"]) {
   return s !== "COMPLETED" && s !== "CANCELLED";
 }
 export default function CustomerOrdersPage() {
+  const searchParams = useSearchParams();
+  const tableToken = searchParams?.get("tableToken");
+
   const {
     data: ActiveOrders,
     isLoading: isTableWiseLoading,
     isError: isTableWiseError,
-  } = useFetchActiveOrders();
-  const searchParams = useSearchParams();
-
-  const tableToken = searchParams?.get("tableToken");
+  } = useFetchActiveOrders({ enabled: !!tableToken });
 
   const {
     data: tableData,
@@ -103,9 +103,18 @@ export default function CustomerOrdersPage() {
 
   const [tab, setTab] = useState<"active" | "past">("active");
 
+  const tableOrders = useMemo(() => {
+    if (!tableData?.id) return ActiveOrders ?? [];
+    return (
+      ActiveOrders?.filter(
+        (order) => String(order.tableId) === String(tableData.id),
+      ) ?? []
+    );
+  }, [ActiveOrders, tableData?.id]);
+
   const mappedOrders = useMemo(() => {
-    return ActiveOrders?.map(mapOrder) ?? [];
-  }, [ActiveOrders]);
+    return tableOrders.map(mapOrder);
+  }, [tableOrders]);
 
   const active = useMemo(
     () => mappedOrders.filter((o) => isActive(o.orderStatus)),
@@ -117,10 +126,6 @@ export default function CustomerOrdersPage() {
     [mappedOrders],
   );
   const list = tab === "active" ? active : past;
-
-  const totalSpent = ActiveOrders?.filter(
-    (o) => o.orderStatus === "COMPLETED",
-  ).reduce((s, o) => s + parseFloat(o.totalAmount), 0);
 
   const totalAmount = useMemo(() => {
     return mappedOrders.reduce(
@@ -177,21 +182,21 @@ export default function CustomerOrdersPage() {
               icon={<CheckCheck className="h-4 w-4" />}
               label="Completed"
               value={String(
-                ActiveOrders?.reduce((count, order) => {
+                tableOrders.reduce((count, order) => {
                   return (
                     count +
                     order.items.filter(
                       (item: any) => item.orderItemStatus === "COMPLETED",
                     ).length
                   );
-                }, 0) ?? 0,
+                }, 0),
               )}
               tint="bg-emerald-500/10 text-emerald-600"
             />
             <SummaryCard
               icon={<Receipt className="h-4 w-4" />}
               label="Total Orders"
-              value={String(ActiveOrders?.length ?? 0)}
+              value={String(tableOrders.length)}
               tint="bg-sky-500/10 text-sky-600"
             />
             <SummaryCard
