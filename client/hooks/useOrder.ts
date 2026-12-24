@@ -17,7 +17,10 @@ export const useCreateOrder = () => {
   });
 };
 
-export const useFetchActiveOrders = (options?: { enabled?: boolean }) => {
+export const useFetchActiveOrders = (options?: {
+  enabled?: boolean;
+  refetchInterval?: number;
+}) => {
   return useQuery({
     queryKey: ["active-orders"],
     queryFn: fetchAllOrders,
@@ -26,6 +29,7 @@ export const useFetchActiveOrders = (options?: { enabled?: boolean }) => {
     retry: false,
     staleTime: 0,
     enabled: options?.enabled ?? true,
+    refetchInterval: options?.refetchInterval,
   });
 };
 

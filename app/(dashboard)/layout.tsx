@@ -14,6 +14,7 @@ import { useFetchTableByTokenCustomer } from "@/client/hooks/useCustomer";
 import { cn } from "@/lib/utils";
 import { PullToRefresh } from "@/components/PullToRefresh";
 import { useQueryClient } from "@tanstack/react-query";
+import PendingOrderAlertProvider from "@/components/PendingOrderAlertProvider";
 
 export default function DashboardLayout({
   children,
@@ -80,7 +81,13 @@ export default function DashboardLayout({
             <Suspense
               fallback={<SecretCafeLoader message="Loading dashboard..." />}
             >
-              {children}
+              {showSidebar ? (
+                <PendingOrderAlertProvider>
+                  {children}
+                </PendingOrderAlertProvider>
+              ) : (
+                children
+              )}
             </Suspense>
           </PullToRefresh>
         </main>

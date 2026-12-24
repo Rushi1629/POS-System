@@ -8,6 +8,8 @@ import {
   Search,
   ChevronLeft,
   ChevronRight,
+  Volume2,
+  VolumeX,
 } from "lucide-react";
 
 import { Input } from "@/components/ui/input";
@@ -36,6 +38,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { usePendingOrderAlert } from "@/components/PendingOrderAlertProvider";
 
 function transformOrders(data: any[]): KOrder[] {
   return data.map((table) => ({
@@ -59,7 +62,7 @@ function transformOrders(data: any[]): KOrder[] {
   }));
 }
 
-export default function page() {
+export default function OrderItemStatusManagementPage() {
   const [query, setQuery] = useState("");
   const [orderPage, setOrderPage] = useState(1);
   const [orderPageSize, setOrderPageSize] = useState(20);
@@ -93,6 +96,7 @@ export default function page() {
   const { data: profile } = useProfile({ enabled: !tableToken });
 
   const [orders, setOrders] = useState<KOrder[]>([]);
+  const { soundEnabled, toggleAlertSound } = usePendingOrderAlert();
 
   const [loadingItems, setLoadingItems] = useState<{
     [key: number]: "advance" | "cancel";
@@ -100,10 +104,13 @@ export default function page() {
 
   const role = profile?.role?.name as UserRole | undefined;
 
-  if (!role) {
-    toast.info("Role not loaded yet, some actions may be disabled");
-    return;
-  }
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      void refetch();
+    }, 50000);
+
+    return () => window.clearInterval(interval);
+  }, [refetch]);
 
   useEffect(() => {
     if (TableWiseOrders) {
@@ -145,6 +152,8 @@ export default function page() {
       ready: items.filter((i) => i.status === "READY").length,
     };
   }, [orders]);
+
+  if (!role) return null;
 
   const advanceItem = async (orderId: number, itemId: number) => {
     if (!role) {
@@ -329,12 +338,29 @@ export default function page() {
             Track tickets in real-time and bump items as they progress.
           </p>
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs text-muted-foreground">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-          </span>
-          Live sync · just now
+        <div className="flex items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={toggleAlertSound}
+            aria-pressed={soundEnabled}
+            className="rounded-full"
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-4 w-4" />
+            ) : (
+              <VolumeX className="h-4 w-4" />
+            )}
+            {soundEnabled ? "Sound On" : "Sound Off"}
+          </Button>
+          <div className="flex items-center gap-2 rounded-full border border-border bg-card px-4 py-1.5 text-xs text-muted-foreground">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-75" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+            </span>
+            Live sync · just now
+          </div>
         </div>
       </div>
 
