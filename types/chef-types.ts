@@ -168,17 +168,17 @@ export const STATUS_TRANSITIONS: StatusTransition[] = [
   {
     from: "ACCEPTED",
     to: "PREPARING",
-    roles: ["Chef"],
+    roles: ["Chef", "Super Admin"],
   },
   {
     from: "PREPARING",
     to: "READY",
-    roles: ["Chef"],
+    roles: ["Chef", "Super Admin"],
   },
   {
     from: "READY",
     to: "SERVED",
-    roles: ["Waiter"],
+    roles: ["Waiter", "Super Admin"],
   },
   {
     from: "SERVED",
