@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { toast } from "sonner";
+import NextImage from "next/image";
 
 type ThermalSerialPort = {
   open: (options: { baudRate: number }) => Promise<void>;
@@ -58,8 +59,23 @@ const ReceiptPreviewRow = ({
 const ThermalReceiptPreview = ({ bill }: { bill: BillListItem }) => (
   <div className="flex flex-col items-center gap-3">
     <div className="w-full max-w-[320px] bg-white px-4 py-5 font-mono text-[11px] leading-relaxed text-black shadow-md">
+      <div className="mb-2 flex justify-center">
+        <NextImage
+          src="/cafe_logo.png"
+          alt="Secret Cafe"
+          width={96}
+          height={96}
+          className="h-24 w-24 object-contain"
+          priority
+        />
+      </div>
       <div className="text-center">
         <div className="text-sm font-bold">BILL RECEIPT</div>
+        <div className="mt-1 wrap-break-word">
+          shop no 6, BALAJI ENCLAVE, Plot no.-14, Sector 21, Kamothe, Panvel,
+          Maharashtra 410209
+        </div>
+        <div>9967816964</div>
         <div>{"=".repeat(32)}</div>
       </div>
       <div className="space-y-1">
@@ -95,7 +111,7 @@ const ThermalReceiptPreview = ({ bill }: { bill: BillListItem }) => (
               />
             ))}
             {item.notes && item.notes !== "n/a" && (
-              <div className="break-words">Note: {item.notes}</div>
+              <div className="wrap-break-word">Note: {item.notes}</div>
             )}
           </div>
         ))}
@@ -168,14 +184,20 @@ const ViewBillDialog = ({ bill }: { bill: BillListItem }) => {
       }
       writer = port.writable.getWriter();
 
-      const { Br, Cut, Line, Printer, Row, Text, render } = await import(
+      const { Br, Cut, Image, Line, Printer, Row, Text, render } = await import(
         "react-thermal-printer"
       );
       const data = await render(
         <Printer type="epson" width={42}>
+          <Image align="center" src="/cafe_logo.png" alt="Secret Cafe" />
           <Text align="center" bold>
             BILL RECEIPT
           </Text>
+          <Text align="center">
+            shop no 6, BALAJI ENCLAVE, Plot no.-14, Sector 21, Kamothe,
+            Panvel, Maharashtra 410209
+          </Text>
+          <Text align="center">9967816964</Text>
           <Line />
           <Row left="Bill No." right={bill.billNumber} />
           <Row left="Date" right={fmtDate(bill.createdAt)} />
