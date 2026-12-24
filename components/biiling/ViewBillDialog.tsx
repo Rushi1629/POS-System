@@ -130,7 +130,7 @@ const ThermalReceiptPreview = ({ bill }: { bill: BillListItem }) => (
         <ReceiptPreviewRow left="Tax" right={receiptAmount(bill.taxAmount)} />
         <ReceiptPreviewRow
           left="Discount"
-          right={`- ${receiptAmount(bill.discountAmount)}`}
+          right={receiptAmount(bill.discountAmount)}
         />
         <ReceiptPreviewRow
           left="Service Charge"
@@ -238,7 +238,7 @@ const ViewBillDialog = ({ bill }: { bill: BillListItem }) => {
           <Row left="Tax" right={receiptAmount(bill.taxAmount)} />
           <Row
             left="Discount"
-            right={`- ${receiptAmount(bill.discountAmount)}`}
+            right={receiptAmount(bill.discountAmount)}
           />
           <Row
             left="Service Charge"
