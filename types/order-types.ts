@@ -141,7 +141,7 @@ export interface TableOrders {
 }
 
 export interface OrderAdminChef {
-  orderId: number;
+  orderId: string | number;
   orderStatus: "PENDING" | "COMPLETED" | "CANCELLED";
   tableId: number;
   tableName: string;
@@ -159,9 +159,9 @@ export interface OrderAdminChef {
 }
 
 export interface OrderItemNew {
-  orderItemId: number;
+  orderItemId: string | number;
   orderItemStatus: "PENDING" | "PREPARING" | "SERVED";
-  orderId: number;
+  orderId: string | number;
   quantity: number;
   unitPrice: string;
   totalPrice: string;
@@ -169,6 +169,42 @@ export interface OrderItemNew {
   isCancelled: boolean;
   menuItem: MenuItemNew;
   subMenuItem: MenuItemNew | null;
+}
+
+export interface KitchenTicketItem {
+  action: "ADD" | "REMOVE" | "UPDATE";
+  menuItemId: string;
+  menuItemName: string;
+  notes: string | null;
+  orderItemId: string;
+  quantity: number;
+  subMenuItems: Array<{
+    subMenuItemId?: string;
+    subMenuItemName?: string;
+    quantity?: number;
+  }>;
+}
+
+export interface KitchenTicket {
+  ticketId: string;
+  ticketNo: number;
+  items: {
+    orderItems: KitchenTicketItem[];
+  };
+  printedAt: string;
+  printedBy: number;
+}
+
+export interface KitchenTicketApiResponse {
+  status: boolean;
+  message: string;
+  data: KitchenTicket | null;
+}
+
+export interface KitchenTicketsApiResponse {
+  status: boolean;
+  message: string;
+  data: KitchenTicket[];
 }
 
 export interface MenuItemNew {

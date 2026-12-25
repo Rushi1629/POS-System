@@ -3,6 +3,8 @@ import {
   CustomerOrder,
   FetchTableWiseOrdersParams,
   GetOrdersResponseAdminChef,
+  KitchenTicketApiResponse,
+  KitchenTicketsApiResponse,
 } from "@/types/order-types";
 import { fetcher } from "../client";
 
@@ -113,3 +115,20 @@ export const updateOrderStatus = async ({
 
   return res;
 };
+
+export const generateKitchenTicket = async (
+  orderId: string | number,
+): Promise<KitchenTicketApiResponse> =>
+  fetcher(`/order/${orderId}/kitchen-ticket`, {
+    method: "POST",
+  });
+
+export const fetchKitchenTickets = async (
+  orderId: string | number,
+): Promise<KitchenTicketsApiResponse> =>
+  fetcher(`/order/${orderId}/kitchen-tickets`);
+
+export const fetchKitchenTicketById = async (
+  ticketId: string,
+): Promise<KitchenTicketApiResponse> =>
+  fetcher(`/order/kitchen-ticket/${ticketId}`);

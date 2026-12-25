@@ -2,15 +2,17 @@ import { OrderAdminChef, STATUS_META } from "@/types/order-types";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "./ui/dialog";
-import { Receipt } from "lucide-react";
+import { Printer, Receipt } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import InfoTile from "./InfoTile";
 import { fmt } from "@/utils/utils";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import KitchenTicketDialog from "@/components/KitchenTicketDialog";
 
 const OrderDetailDialog = ({
   order,
@@ -19,6 +21,8 @@ const OrderDetailDialog = ({
   order: OrderAdminChef | null;
   onOpenChange: (open: boolean) => void;
 }) => {
+  const [showKitchenTickets, setShowKitchenTickets] = useState(false);
+
   if (!order) return null;
   const status = STATUS_META[order.orderStatus];
   return (
@@ -78,7 +82,23 @@ const OrderDetailDialog = ({
             {fmt(order.totalAmount)}
           </span>
         </div>
+
+        <Button
+          type="button"
+          variant="outline"
+          className="gap-2"
+          onClick={() => setShowKitchenTickets(true)}
+        >
+          <Printer className="h-4 w-4" />
+          View prints
+        </Button>
       </DialogContent>
+
+      <KitchenTicketDialog
+        order={order}
+        open={showKitchenTickets}
+        onOpenChange={setShowKitchenTickets}
+      />
     </Dialog>
   );
 };

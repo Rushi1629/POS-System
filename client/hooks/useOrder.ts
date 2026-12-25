@@ -1,5 +1,14 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { createOrder, fetchAllOrders, fetchAllOrdersTableWise, updateOrderItemStatus, updateOrderStatus } from "../services/order.service";
+import {
+  createOrder,
+  fetchAllOrders,
+  fetchAllOrdersTableWise,
+  fetchKitchenTicketById,
+  fetchKitchenTickets,
+  generateKitchenTicket,
+  updateOrderItemStatus,
+  updateOrderStatus,
+} from "../services/order.service";
 import { FetchTableWiseOrdersParams, GetOrdersResponseAdminChef } from "@/types/order-types";
 import { toast } from "sonner";
 
@@ -97,3 +106,26 @@ export const useUpdateOrderStatus = () => {
     },
   });
 };
+
+export const useGenerateKitchenTicket = () =>
+  useMutation({
+    mutationFn: (orderId: string | number) =>
+      generateKitchenTicket(orderId),
+  });
+
+export const useFetchKitchenTickets = (
+  orderId: string | number,
+  enabled = true,
+) =>
+  useQuery({
+    queryKey: ["kitchen-tickets", orderId],
+    queryFn: () => fetchKitchenTickets(orderId),
+    enabled,
+    retry: false,
+    staleTime: 0,
+  });
+
+export const useFetchKitchenTicketById = () =>
+  useMutation({
+    mutationFn: fetchKitchenTicketById,
+  });

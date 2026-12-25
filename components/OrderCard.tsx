@@ -10,6 +10,9 @@ import {
   Drumstick,
   Eye,
   Leaf,
+  List,
+  LoaderCircle,
+  Printer,
   Receipt,
   StickyNote,
   Table2,
@@ -22,12 +25,62 @@ import { fmt } from "@/utils/utils";
 import { OrderAdminChef, PAY_META, STATUS_META, TYPE_META } from "@/types/order-types";
 import { Badge } from "@/components/ui/badge";
 import BillRow from "@/components/BillRow";
+import KitchenTicketDialog from "@/components/KitchenTicketDialog";
+import KitchenPrintDialog from "@/components/KitchenPrintDialog";
+import { useGenerateKitchenTicket } from "@/client/hooks/useOrder";
+import { toast } from "sonner";
+import { KitchenTicket } from "@/types/order-types";
 
 function OrderCard({ order, onView }: { order: OrderAdminChef; onView: () => void }) {
   const [open, setOpen] = useState(false);
+  const [showKitchenTickets, setShowKitchenTickets] = useState(false);
+  const [showPrintPreview, setShowPrintPreview] = useState(false);
+  const [printTickets, setPrintTickets] = useState<KitchenTicket[]>([]);
+  const { mutateAsync: generateKitchenTicket, isPending: isPreparingPrint } =
+    useGenerateKitchenTicket();
   const status = STATUS_META[order.orderStatus];
   
   const totalQty = order.items.reduce((s, i) => s + i.quantity, 0);
+
+  const handlePrintOrder = async () => {
+    const printableQuantity = order.items
+      .filter((item) => !item.isCancelled)
+      .reduce((total, item) => total + item.quantity, 0);
+
+    if (printableQuantity === 0) {
+      toast.info("No printable items in this order.");
+      return;
+    }
+
+    const tickets: KitchenTicket[] = [];
+
+    try {
+      for (let attempt = 0; attempt <= printableQuantity; attempt += 1) {
+        const response = await generateKitchenTicket(order.orderId);
+
+        if (response.data) {
+          tickets.push(response.data);
+          continue;
+        }
+
+        if (tickets.length === 0) {
+          toast.info(response.message);
+        }
+        break;
+      }
+
+      if (tickets.length === 0) return;
+
+      setPrintTickets(tickets);
+      setShowPrintPreview(true);
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not prepare the kitchen ticket.",
+      );
+    }
+  };
 
   return (
     <Collapsible
@@ -110,6 +163,31 @@ function OrderCard({ order, onView }: { order: OrderAdminChef; onView: () => voi
               title="View details"
             >
               <Eye className="h-4 w-4" />
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-9 w-9 rounded-lg"
+              onClick={handlePrintOrder}
+              disabled={isPreparingPrint}
+              title="Print this order"
+              aria-label="Print this order"
+            >
+              {isPreparingPrint ? (
+                <LoaderCircle className="h-4 w-4 animate-spin" />
+              ) : (
+                <Printer className="h-4 w-4" />
+              )}
+            </Button>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="h-9 w-9 rounded-lg"
+              onClick={() => setShowKitchenTickets(true)}
+              title="View kitchen prints"
+              aria-label="View kitchen prints"
+            >
+              <List className="h-4 w-4" />
             </Button>
             <CollapsibleTrigger asChild>
               <Button
@@ -264,6 +342,19 @@ function OrderCard({ order, onView }: { order: OrderAdminChef; onView: () => voi
           </div>
         </div>
       </CollapsibleContent>
+
+      <KitchenTicketDialog
+        order={order}
+        open={showKitchenTickets}
+        onOpenChange={setShowKitchenTickets}
+      />
+
+      <KitchenPrintDialog
+        order={order}
+        tickets={printTickets}
+        open={showPrintPreview}
+        onOpenChange={setShowPrintPreview}
+      />
     </Collapsible>
   );
 }
