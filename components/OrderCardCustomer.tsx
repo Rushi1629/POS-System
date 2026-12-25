@@ -219,8 +219,15 @@ const OrderCardCustomer = ({ order }: { order: Order }) => {
             </>
           )}
           {!isDone && !isCancelled && (
-            <Button variant="outline" size="sm" className="h-8 rounded-full">
-              <Phone className="mr-1.5 h-3.5 w-3.5" /> Call Staff
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-8 rounded-full"
+            >
+              <a href="tel:+919967816964">
+                <Phone className="mr-1.5 h-3.5 w-3.5" /> Call Staff
+              </a>
             </Button>
           )}
           <Button variant="ghost" size="sm" className="h-8 rounded-full">
