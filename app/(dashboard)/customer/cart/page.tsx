@@ -16,57 +16,8 @@ import { useCreateOrder, useFetchActiveOrders } from "@/client/hooks/useOrder";
 import { clearCartDB, loadCartFromDB, saveCartToDB } from "@/lib/db";
 import { setCartAction, updateItemNoteAction } from "@/store/cart/cartSlice";
 import ApiLoader from "@/components/ApiLoader";
-import { CartItem, getCartKey } from "@/types/cart-types";
+import { mergeActiveOrdersWithCart } from "@/lib/customer-cart";
 import { toast } from "sonner";
-
-const mapOrdersToCart = (orders: any): Record<string, CartItem> => {
-  const cartItems: Record<string, CartItem> = {};
-  const ordersArray = Array.isArray(orders) ? orders : [orders];
-
-  ordersArray.forEach((order: any) => {
-    order.items
-      ?.filter((item: any) => !item.isCancelled)
-      .forEach((item: any) => {
-        const extras =
-          item.orderSubMenuItems
-            ?.filter((e: any) => !e.isCancelled)
-            .map((e: any) => ({
-              id: e.subMenuItem.id || e.subMenuItem.subMenuItemId,
-              name: e.subMenuItem.name,
-              price: Number(
-                e.unitPrice && Number(e.unitPrice) > 0
-                  ? e.unitPrice
-                  : e.subMenuItem?.price,
-              ),
-              quantity: e.quantity,
-            })) || [];
-
-        const menuItemId = item.menuItem?.id ?? item.menuItem?.menuItemId;
-        if (!menuItemId) return;
-
-        const cartKey = getCartKey(String(menuItemId));
-
-        cartItems[cartKey] = {
-          id: String(menuItemId),
-          name: item.menuItem.name,
-          description: "",
-          price: Number(
-            item.unitPrice ?? item.menuItem?.price ?? 0,
-          ),
-          quantity: item.quantity,
-          originalQuantity: item.quantity,
-          orderItemId: item.orderItemId,
-          extras,
-          notes: item.notes || undefined,
-          cartKey,
-          menuType: item.menuItem.menuType,
-          imageUrl: "",
-        };
-      });
-  });
-
-  return cartItems;
-};
 
 const CartView = () => {
   const dispatch = useDispatch();
@@ -113,55 +64,12 @@ const CartView = () => {
           )
         : [];
       const mergedCart = canUseOrders
-        ? mapOrdersToCart(ordersForTable)
+        ? mergeActiveOrdersWithCart(
+            ordersForTable,
+            localCart,
+            store.getState().cart.items,
+          )
         : { ...localCart };
-
-      if (canUseOrders) {
-        const cartForMerge = { ...localCart };
-
-        Object.values(store.getState().cart.items).forEach((item) => {
-          if (!item.orderItemId) return;
-
-          const cartKey = item.cartKey ?? getCartKey(String(item.id));
-          const orderFromApi = mergedCart[cartKey];
-          const hasPendingChange =
-            item.quantity !== (orderFromApi?.quantity ?? item.originalQuantity) ||
-            item.isUpdated;
-
-          if (
-            hasPendingChange &&
-            orderFromApi?.orderItemId === item.orderItemId
-          ) {
-            cartForMerge[cartKey] = item;
-          }
-        });
-
-        Object.values(cartForMerge).forEach((item) => {
-          const cartKey = item.cartKey ?? getCartKey(String(item.id));
-          const orderFromApi = mergedCart[cartKey];
-          const matchesExistingOrder =
-            !!item.orderItemId &&
-            orderFromApi?.orderItemId === item.orderItemId;
-          const isNewItem = !item.orderItemId && !orderFromApi;
-          const hasPendingChange = matchesExistingOrder
-            ? item.quantity !== orderFromApi.quantity || item.isUpdated
-            : isNewItem;
-
-          if (hasPendingChange) {
-            mergedCart[cartKey] = {
-              ...orderFromApi,
-              ...item,
-              cartKey,
-              originalQuantity:
-                matchesExistingOrder
-                  ? orderFromApi?.quantity ??
-                    item.originalQuantity ??
-                    item.quantity
-                  : item.originalQuantity ?? item.quantity,
-            };
-          }
-        });
-      }
 
       dispatch(setCartAction(mergedCart));
       setLoadedCartToken(tableToken);

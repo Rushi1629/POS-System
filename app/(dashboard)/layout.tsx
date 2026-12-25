@@ -38,7 +38,11 @@ export default function DashboardLayout({
   const table = tableData;
 
   useEffect(() => {
-    if (pathname.startsWith("/customer/cart")) return;
+    if (
+      pathname === "/customer" ||
+      pathname.startsWith("/customer/cart")
+    )
+      return;
     let mounted = true;
 
     const load = async () => {

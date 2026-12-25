@@ -22,9 +22,13 @@ import {
 import CategoryPill from "@/components/CategoryPill";
 import MenuItemCard from "@/components/MenuItemCard";
 import MenuItemSkeleton from "@/components/MenuItemSkeleton";
-import { useSelector, useDispatch } from "react-redux";
+import { useSelector, useDispatch, useStore } from "react-redux";
 import { RootState } from "@/store/store";
-import { addItemAction, removeItemAction } from "@/store/cart/cartSlice";
+import {
+  addItemAction,
+  removeItemAction,
+  setCartAction,
+} from "@/store/cart/cartSlice";
 import { useRouter } from "next/navigation";
 import { Input } from "@/components/input";
 import {
@@ -42,6 +46,9 @@ import { getCartKey } from "@/types/cart-types";
 import { toast } from "sonner";
 import { AutoSizer, Grid, WindowScroller } from "react-virtualized";
 import type { GridCellProps } from "react-virtualized";
+import { useFetchActiveOrders } from "@/client/hooks/useOrder";
+import { loadCartFromDB } from "@/lib/db";
+import { mergeActiveOrdersWithCart } from "@/lib/customer-cart";
 
 export default function CustomerDashboard() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -53,6 +60,7 @@ export default function CustomerDashboard() {
   const [menuScrollElement, setMenuScrollElement] =
     useState<HTMLElement | null>(null);
   const router = useRouter();
+  const store = useStore<RootState>();
   const searchParams = useSearchParams();
   const tableToken = searchParams?.get("tableToken");
 
@@ -60,12 +68,22 @@ export default function CustomerDashboard() {
   const [selectedExtras, setSelectedExtras] = useState<any[]>([]);
   const [selectedQuantity, setSelectedQuantity] = useState(1);
   const [isRotating, setIsRotating] = useState(false);
+  const [loadedCartToken, setLoadedCartToken] = useState<string | null>(null);
+  const isCartLoaded = !tableToken || loadedCartToken === tableToken;
 
   const {
     data: tableData,
     isLoading: isLoadingTable,
+    isFetched: isTableFetched,
+    isError: isTableError,
     refetch: refetchTable,
   } = useFetchTableByTokenCustomer(tableToken);
+
+  const {
+    data: ActiveOrders,
+    isFetched: areOrdersFetched,
+    isError: areOrdersInError,
+  } = useFetchActiveOrders({ enabled: !!tableToken });
 
   const { data: profile } = useProfile({ enabled: !tableToken });
 
@@ -75,6 +93,7 @@ export default function CustomerDashboard() {
     ["Super Admin", "Admin"].includes(profile.role.name);
 
   const table = tableData;
+  const tableId = tableData?.id;
 
   const isSessionStarted =
     table?.tableStatus === "OCCUPIED" && (table?.guestCount ?? 0) > 0;
@@ -115,6 +134,67 @@ export default function CustomerDashboard() {
   const menuItems = menusResponse?.data ?? [];
 
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (!tableToken) {
+      let mounted = true;
+
+      const loadCart = async () => {
+        const localCart = await loadCartFromDB();
+        if (!mounted) return;
+        dispatch(setCartAction(localCart));
+      };
+
+      loadCart();
+      return () => {
+        mounted = false;
+      };
+    }
+
+    if (!isTableFetched || !areOrdersFetched) return;
+    let mounted = true;
+
+    const loadCart = async () => {
+      const localCart = await loadCartFromDB(tableToken);
+      if (!mounted) return;
+
+      const canUseOrders =
+        !!tableId &&
+        !isTableError &&
+        !areOrdersInError &&
+        !!ActiveOrders;
+      const ordersForTable = canUseOrders
+        ? ActiveOrders.filter(
+            (order) => String(order.tableId) === String(tableId),
+          )
+        : [];
+      const mergedCart = canUseOrders
+        ? mergeActiveOrdersWithCart(
+            ordersForTable,
+            localCart,
+            store.getState().cart.items,
+          )
+        : localCart;
+
+      dispatch(setCartAction(mergedCart));
+      setLoadedCartToken(tableToken);
+    };
+
+    loadCart();
+    return () => {
+      mounted = false;
+    };
+  }, [
+    ActiveOrders,
+    areOrdersFetched,
+    areOrdersInError,
+    dispatch,
+    isTableError,
+    isTableFetched,
+    store,
+    tableId,
+    tableToken,
+  ]);
 
   const cart = useSelector((state: RootState) => state.cart.items);
 
@@ -350,7 +430,10 @@ export default function CustomerDashboard() {
     });
   };
 
-  if (!isAdmin && (isLoadingTable || !table)) {
+  if (
+    !isAdmin &&
+    (isLoadingTable || !table || (tableToken && !isCartLoaded))
+  ) {
     return <ApiLoader message="Loading table..." />;
   }
   if (!isAdmin && !isSessionStarted) {
