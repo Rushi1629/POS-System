@@ -20,12 +20,13 @@ export const useCreateOrder = () => {
 export const useFetchActiveOrders = (options?: {
   enabled?: boolean;
   refetchInterval?: number;
+  tableToken?: string | null;
 }) => {
   return useQuery({
-    queryKey: ["active-orders"],
+    queryKey: ["active-orders", options?.tableToken ?? null],
     queryFn: fetchAllOrders,
-    placeholderData: keepPreviousData,
     refetchOnWindowFocus: false,
+    refetchOnMount: "always",
     retry: false,
     staleTime: 0,
     enabled: options?.enabled ?? true,

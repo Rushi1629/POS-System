@@ -83,7 +83,10 @@ export default function CustomerDashboard() {
     data: ActiveOrders,
     isFetched: areOrdersFetched,
     isError: areOrdersInError,
-  } = useFetchActiveOrders({ enabled: !!tableToken });
+  } = useFetchActiveOrders({
+    enabled: !!tableToken,
+    tableToken,
+  });
 
   const { data: profile } = useProfile({ enabled: !tableToken });
 
