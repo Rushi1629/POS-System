@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import withPWAInit from "next-pwa";
+import defaultCache from "next-pwa/cache";
 
 // The PWA service worker exists for the browser deployment. It is switched off for native
 // (Capacitor) builds: inside the Android WebView that worker runs on the https://localhost
@@ -13,6 +14,15 @@ const withPWA = withPWAInit({
   disable: process.env.NODE_ENV === "development" || isNativeBuild,
   register: true,
   skipWaiting: true,
+  runtimeCaching: [
+    {
+      urlPattern:
+        /^https:\/\/secretcafe-api\.vercel\.app\/api\/v1\/.*/i,
+      handler: "NetworkOnly",
+      method: "GET",
+    },
+    ...defaultCache,
+  ],
 });
 
 const nextConfig: NextConfig = {
