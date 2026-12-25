@@ -400,10 +400,10 @@ function MenuPage() {
           formData: formData,
         });
 
-        toast.success("Menu updated 👍");
+        // toast.success("Menu updated 👍");
       } else {
         await createMenu(formData);
-        toast.success("Menu created 🥳");
+        // toast.success("Menu created 🥳");
       }
 
       setDialogOpen(false);

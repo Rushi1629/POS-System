@@ -20,9 +20,6 @@ export const useCreateMenu = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["menus"] });
     },
-    onError: (err) => {
-      toast.error("Failed to create menu. Please try again.");
-    },
   });
 };
 
@@ -61,9 +58,6 @@ export const useUpdateMenu = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["menus"] });
-    },
-    onError: (err) => {
-      toast.error("Failed to update menu. Please try again.");
     },
   });
 };
