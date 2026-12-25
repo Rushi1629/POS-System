@@ -6,8 +6,6 @@ import {
 } from "@/types/order-types";
 import { fetcher } from "../client";
 
-type OrdersResponse = CustomerOrder[] | { data?: CustomerOrder[] };
-
 export const createOrder = (data: CreateOrderRequest) =>
   fetcher("/order", {
     method: "POST",
@@ -15,19 +13,12 @@ export const createOrder = (data: CreateOrderRequest) =>
   });
 
 export const fetchAllOrders = async (): Promise<CustomerOrder[]> => {
-  const cacheBuster = Date.now();
-  const res = (await fetcher(`/order?_=${cacheBuster}`, {
-    cache: "no-store",
-    headers: {
-      "Cache-Control": "no-cache, no-store, must-revalidate",
-      Pragma: "no-cache",
-    },
-  })) as OrdersResponse;
+  const res: any = await fetcher("/order", { cache: "no-store" });
 
-  const arr = Array.isArray(res) ? res : (res.data ?? []);
+  const arr: any[] = Array.isArray(res) ? res : (res?.data ?? []);
 
-  return arr.map((u) => ({
-    orderId: u.orderId,
+  return arr.map((u: any) => ({
+    orderId: u.id,
     tableId: u.tableId,
     orderNumber: u.orderNumber,
     orderType: u.orderType,
