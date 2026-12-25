@@ -51,7 +51,7 @@ const OrderDetailDialog = ({
         <div className="flex-1 min-h-0 overflow-y-auto rounded-xl border border-border space-y-2 p-3 no-scrollbar">
           {order.items.map((i, idx) => (
             <div
-              key={i.orderId + idx}
+              key={i.orderItemId ?? `${i.menuItem.id}-${idx}`}
               className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 p-2.5"
             >
               <div className="flex items-center gap-2">
