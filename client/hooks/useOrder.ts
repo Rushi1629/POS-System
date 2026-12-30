@@ -20,6 +20,7 @@ export const useCreateOrder = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["Orders"] });
       queryClient.invalidateQueries({ queryKey: ["active-orders"] });
+      queryClient.invalidateQueries({ queryKey: ["orders-table-wise"] });
     },
     onError: (err) => {
       toast.error("Failed to create order. Please try again.");
