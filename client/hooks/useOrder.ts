@@ -19,6 +19,7 @@ export const useCreateOrder = () => {
     mutationFn: createOrder,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["Orders"] });
+      queryClient.invalidateQueries({ queryKey: ["active-orders"] });
     },
     onError: (err) => {
       toast.error("Failed to create order. Please try again.");
@@ -89,6 +90,7 @@ export const useUpdateItemOrderStatus = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders-table-wise"] });
+      queryClient.invalidateQueries({ queryKey: ["active-orders"] });
     },
 
     onError: (error) => {
@@ -104,6 +106,7 @@ export const useUpdateOrderStatus = () => {
 
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["orders-table-wise"] });
+      queryClient.invalidateQueries({ queryKey: ["active-orders"] });
     },
 
     onError: (error) => {
