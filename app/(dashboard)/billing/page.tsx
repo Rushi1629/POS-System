@@ -95,7 +95,11 @@ export default function BillingPage() {
   const [statusFilter, setStatusFilter] = useState<"all" | TableStatus>(
     "all",
   );
-  const { data: tablesResponse, isLoading: isTableLoading } = useFetchTables(
+  const {
+    data: tablesResponse,
+    isLoading: isTableLoading,
+    refetch: refetchTables,
+  } = useFetchTables(
     pagination.pageIndex + 1,
     pagination.pageSize,
     {
@@ -158,7 +162,7 @@ export default function BillingPage() {
       notes: notes || "n/a",
     });
 
-    await refetchBills();
+    await Promise.all([refetchBills(), refetchTables()]);
 
     return response;
   };
