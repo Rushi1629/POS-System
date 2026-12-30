@@ -76,6 +76,7 @@ export default function OrderItemStatusManagementPage() {
     data: TableWiseOrders,
     isLoading: isTableWiseLoading,
     isError: isTableWiseError,
+    refetch,
   } = useFetchOrdersTableWise(orderPage, orderPageSize, query, {
     status: serverStatusFilter === "all" ? undefined : serverStatusFilter,
     orderType: typeFilter === "all" ? undefined : typeFilter,
@@ -102,6 +103,14 @@ export default function OrderItemStatusManagementPage() {
   }>({});
 
   const role = profile?.role?.name as UserRole | undefined;
+
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      void refetch();
+    }, 50000);
+
+    return () => window.clearInterval(interval);
+  }, [refetch]);
 
   useEffect(() => {
     if (TableWiseOrders) {

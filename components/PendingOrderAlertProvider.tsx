@@ -38,23 +38,24 @@ export default function PendingOrderAlertProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const { data: orders = [] } = useFetchActiveOrders();
+  const { data: orders = [] } = useFetchActiveOrders({
+    refetchInterval: 50000,
+  });
   const [soundEnabled, setSoundEnabled] = useState(true);
   const alertSoundRef = useRef<Howl | null>(null);
   const testSoundRef = useRef<Howl | null>(null);
 
-  const pendingTableCount = useMemo(
+  const pendingCount = useMemo(
     () =>
-      new Set(
-        orders
-          .filter((order) =>
-            order.items.some(
-              (item) =>
-                item.orderItemStatus === "PENDING" && !item.isCancelled,
-            ),
-          )
-          .map((order) => String(order.tableId)),
-      ).size,
+      orders.reduce(
+        (count, order) =>
+          count +
+          order.items.filter(
+            (item) =>
+              item.orderItemStatus === "PENDING" && !item.isCancelled,
+          ).length,
+        0,
+      ),
     [orders],
   );
 
@@ -87,15 +88,15 @@ export default function PendingOrderAlertProvider({
     const alertSound = alertSoundRef.current;
     if (!alertSound) return;
 
-    if (soundEnabled && pendingTableCount > 0) {
+    if (soundEnabled && pendingCount > 0) {
       if (!alertSound.playing()) alertSound.play();
     } else {
       alertSound.stop();
     }
-  }, [pendingTableCount, soundEnabled]);
+  }, [pendingCount, soundEnabled]);
 
   useEffect(() => {
-    if (!soundEnabled || pendingTableCount === 0) return;
+    if (!soundEnabled || pendingCount === 0) return;
 
     const alertSound = alertSoundRef.current;
     if (!alertSound) return;
@@ -126,7 +127,7 @@ export default function PendingOrderAlertProvider({
       document.removeEventListener("pointerdown", unlockAlertSound);
       document.removeEventListener("keydown", unlockAlertSound);
     };
-  }, [pendingTableCount, soundEnabled]);
+  }, [pendingCount, soundEnabled]);
 
   const toggleAlertSound = async () => {
     const nextSoundEnabled = !soundEnabled;
@@ -151,7 +152,7 @@ export default function PendingOrderAlertProvider({
       }
     }
 
-    if (pendingTableCount > 0) {
+    if (pendingCount > 0) {
       alertSound?.play();
     } else {
       testSound?.play();
