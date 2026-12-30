@@ -13,7 +13,7 @@ const SummaryCard = ({
   tint: string;
 }) => {
   return (
-    <div className="rounded-2xl border border-border bg-card p-4">
+    <div className="min-h-24 rounded-2xl border border-border bg-card p-4">
       <div className="flex items-center gap-2">
         <span
           className={cn(
@@ -23,7 +23,7 @@ const SummaryCard = ({
         >
           {icon}
         </span>
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+        <p className="min-w-0 break-words text-[11px] font-semibold uppercase leading-tight tracking-wider text-muted-foreground">
           {label}
         </p>
       </div>

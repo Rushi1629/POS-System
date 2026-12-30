@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import {
   ArrowLeft,
   CheckCheck,
@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import Link from "next/link";
 import { useFetchActiveOrders } from "@/client/hooks/useOrder";
 import { Order } from "@/types/customer-order-types";
@@ -104,8 +103,6 @@ export default function CustomerOrdersPage() {
     };
   };
 
-  const [tab, setTab] = useState<"active" | "past">("active");
-
   const tableOrders = useMemo(() => {
     if (!tableData?.id) return ActiveOrders ?? [];
     return (
@@ -124,12 +121,6 @@ export default function CustomerOrdersPage() {
     [mappedOrders],
   );
 
-  const past = useMemo(
-    () => mappedOrders.filter((o) => !isActive(o.orderStatus)),
-    [mappedOrders],
-  );
-  const list = tab === "active" ? active : past;
-
   const totalAmount = useMemo(() => {
     return mappedOrders.reduce(
       (sum, order) => sum + Number(order.totalAmount || 0),
@@ -143,7 +134,7 @@ export default function CustomerOrdersPage() {
 
   return (
     <div className="pt-6 lg:pt-8">
-        <div className="border-b border-border bg-card/40">
+        <div className="border-b border-border bg-card/40 pb-5">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
               <Link
@@ -155,7 +146,7 @@ export default function CustomerOrdersPage() {
               <div>
                 <h1 className="text-2xl font-bold tracking-tight">My Orders</h1>
                 <p className="mt-0.5 text-xs text-muted-foreground">
-                  Track your live orders and revisit past ones
+                  Track your live orders
                 </p>
               </div>
             </div>
@@ -211,32 +202,11 @@ export default function CustomerOrdersPage() {
           </div>
         </div>
 
-        <div className="my-5">
-          <div className="inline-flex rounded-full border border-border bg-card p-1">
-            {(["active", "past"] as const).map((t) => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className={cn(
-                  "rounded-full px-5 py-1.5 text-sm font-medium capitalize transition",
-                  tab === t
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {t === "active"
-                  ? `Active (${active.length})`
-                  : `History (${past.length})`}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="space-y-5">
-          {list.length === 0 ? (
-            <EmptyEmptyState tab={tab} />
+        <div className="mt-5 space-y-5">
+          {active.length === 0 ? (
+            <EmptyEmptyState tab="active" />
           ) : (
-            list.map((o) => <OrderCardCustomer key={o.id} order={o} />)
+            active.map((o) => <OrderCardCustomer key={o.id} order={o} />)
           )}
         </div>
     </div>

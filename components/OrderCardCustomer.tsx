@@ -6,7 +6,6 @@ import {
   Leaf,
   MapPin,
   Phone,
-  Receipt,
   RotateCcw,
   Star,
   StickyNote,
@@ -140,7 +139,7 @@ const OrderCardCustomer = ({ order }: { order: Order }) => {
                       <Badge className="bg-destructive/10 text-destructive text-[10px]">
                         Cancelled
                       </Badge>
-                    ) : (
+                    ) : it.orderItemStatus !== "PENDING" ? (
                       <Badge
                         className={cn(
                           "rounded-full border-0 text-[10px]",
@@ -149,7 +148,7 @@ const OrderCardCustomer = ({ order }: { order: Order }) => {
                       >
                         {statusMeta.label}
                       </Badge>
-                    )}
+                    ) : null}
                   </p>
                   <p className="shrink-0 text-sm font-semibold tabular-nums">
                     ₹{parseFloat(it.totalPrice).toFixed(2)}
@@ -230,9 +229,6 @@ const OrderCardCustomer = ({ order }: { order: Order }) => {
               </a>
             </Button>
           )}
-          <Button variant="ghost" size="sm" className="h-8 rounded-full">
-            <Receipt className="mr-1.5 h-3.5 w-3.5" /> Receipt
-          </Button>
         </div>
       </div>
     </div>
