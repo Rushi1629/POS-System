@@ -74,6 +74,42 @@ const PayBillDialog = ({
   const isValidSplitPayment =
     isSplitPayment && Math.abs(cashAmt + onlineAmt - totalAmount) < 0.01;
   const isValidPayment = !isSplitPayment || isValidSplitPayment;
+  const cashAmountRegistration = register("cashAmount");
+  const onlineAmountRegistration = register("onlineAmount");
+
+  const handleCashAmountChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    cashAmountRegistration.onChange(event);
+
+    const value = event.target.value;
+    const cash = Number.parseFloat(value);
+    const remaining = Number.isFinite(cash)
+      ? Math.max(0, totalAmount - cash)
+      : totalAmount;
+
+    setValue("onlineAmount", remaining.toFixed(2), {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
+
+  const handleOnlineAmountChange = (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
+    onlineAmountRegistration.onChange(event);
+
+    const value = event.target.value;
+    const online = Number.parseFloat(value);
+    const remaining = Number.isFinite(online)
+      ? Math.max(0, totalAmount - online)
+      : totalAmount;
+
+    setValue("cashAmount", remaining.toFixed(2), {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  };
 
   const submit = async (data: PayBillFormData) => {
     try {
@@ -184,7 +220,8 @@ const PayBillDialog = ({
                       step="0.01"
                       min="0"
                       max={totalAmount}
-                      {...register("cashAmount")}
+                      {...cashAmountRegistration}
+                      onChange={handleCashAmountChange}
                       placeholder="0.00"
                     />
                   </div>
@@ -199,7 +236,8 @@ const PayBillDialog = ({
                       step="0.01"
                       min="0"
                       max={totalAmount}
-                      {...register("onlineAmount")}
+                      {...onlineAmountRegistration}
+                      onChange={handleOnlineAmountChange}
                       placeholder="0.00"
                     />
                   </div>
