@@ -15,7 +15,7 @@ export const createOrder = (data: CreateOrderRequest) =>
   });
 
 export const fetchAllOrders = async (): Promise<CustomerOrder[]> => {
-  const res: any = await fetcher("/order", { cache: "no-store" });
+  const res: any = await fetcher("/order");
 
   const arr: any[] = Array.isArray(res) ? res : (res?.data ?? []);
 
