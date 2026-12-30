@@ -29,14 +29,33 @@ type ApiOrderItem = {
 };
 
 type ApiOrder = {
+  orderId?: string | number;
+  orderStatus?: string;
   items?: ApiOrderItem[];
 };
+
+const ACTIVE_ORDER_STATUSES = new Set([
+  "PENDING",
+  "PREPARING",
+  "READY",
+  "SERVED",
+]);
 
 export const mapOrdersToCart = (
   orders: ApiOrder | ApiOrder[],
 ): Record<string, CartItem> => {
   const cartItems: Record<string, CartItem> = {};
-  const ordersArray = Array.isArray(orders) ? orders : [orders];
+  const ordersArray = (Array.isArray(orders) ? orders : [orders])
+    .filter(
+      (order) =>
+        !order.orderStatus ||
+        ACTIVE_ORDER_STATUSES.has(order.orderStatus),
+    )
+    .slice()
+    .sort(
+      (a, b) =>
+        Number(a.orderId ?? 0) - Number(b.orderId ?? 0),
+    );
 
   ordersArray.forEach((order) => {
     order.items

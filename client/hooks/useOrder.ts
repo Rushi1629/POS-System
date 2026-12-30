@@ -30,10 +30,15 @@ export const useFetchActiveOrders = (options?: {
   enabled?: boolean;
   refetchInterval?: number;
   tableToken?: string | null;
+  tableId?: string | null;
 }) => {
   return useQuery({
-    queryKey: ["active-orders", options?.tableToken ?? null],
-    queryFn: fetchAllOrders,
+    queryKey: [
+      "active-orders",
+      options?.tableToken ?? null,
+      options?.tableId ?? null,
+    ],
+    queryFn: () => fetchAllOrders(options?.tableId ?? undefined),
     refetchOnWindowFocus: false,
     refetchOnMount: "always",
     retry: false,

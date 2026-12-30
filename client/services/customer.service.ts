@@ -18,12 +18,12 @@ export const fetchAllMenusCustomer = async ({
   search = "",
   status = "all",
 }: FetchMenusParams): Promise<FetchMenusResponse> => {
-  const params = new URLSearchParams({ search, status });
-
-  if (status !== "all") {
-    params.set("page", String(page));
-    params.set("limit", String(limit));
-  }
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+    search,
+    status,
+  });
 
   const res: FetchMenusApiResponse = await fetcher(
     `/customer/menu?${params.toString()}`,

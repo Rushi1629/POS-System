@@ -31,16 +31,19 @@ export default function CustomerOrdersPage() {
   const tableToken = searchParams?.get("tableToken");
 
   const {
-    data: ActiveOrders,
-    isLoading: isTableWiseLoading,
-    isError: isTableWiseError,
-  } = useFetchActiveOrders({ enabled: !!tableToken });
-
-  const {
     data: tableData,
     isLoading: isLoadingTable,
     refetch: refetchTable,
   } = useFetchTableByTokenCustomer(tableToken);
+
+  const {
+    data: ActiveOrders,
+    isLoading: isTableWiseLoading,
+    isError: isTableWiseError,
+  } = useFetchActiveOrders({
+    enabled: !!tableToken && !!tableData?.id,
+    tableId: tableData?.id,
+  });
 
   const { data: profile } = useProfile({ enabled: !tableToken });
 

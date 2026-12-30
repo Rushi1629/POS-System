@@ -44,8 +44,9 @@ const CartView = () => {
     isFetched: areOrdersFetched,
     isError: areOrdersInError,
   } = useFetchActiveOrders({
-    enabled: !!tableToken,
+    enabled: !!tableToken && !!tableData?.id,
     tableToken,
+    tableId: tableData?.id,
   });
 
   const tableId = tableData?.id;

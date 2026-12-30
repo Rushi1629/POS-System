@@ -84,8 +84,9 @@ export default function CustomerDashboard() {
     isFetched: areOrdersFetched,
     isError: areOrdersInError,
   } = useFetchActiveOrders({
-    enabled: !!tableToken,
+    enabled: !!tableToken && !!tableData?.id,
     tableToken,
+    tableId: tableData?.id,
   });
 
   const { data: profile } = useProfile({ enabled: !tableToken });
@@ -130,7 +131,7 @@ export default function CustomerDashboard() {
 
   const { data: menusResponse, isLoading } = useFetchMenusCustomer(
     1,
-    20,
+    1000,
     "",
     "all",
   );

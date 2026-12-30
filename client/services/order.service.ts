@@ -14,8 +14,16 @@ export const createOrder = (data: CreateOrderRequest) =>
     body: JSON.stringify(data),
   });
 
-export const fetchAllOrders = async (): Promise<CustomerOrder[]> => {
-  const res: any = await fetcher("/order");
+export const fetchAllOrders = async (
+  tableId?: string,
+): Promise<CustomerOrder[]> => {
+  const params = new URLSearchParams();
+  if (tableId) {
+    params.set("tableId", tableId);
+  }
+
+  const query = params.toString();
+  const res: any = await fetcher(`/order${query ? `?${query}` : ""}`);
 
   const arr: any[] = Array.isArray(res) ? res : (res?.data ?? []);
 
