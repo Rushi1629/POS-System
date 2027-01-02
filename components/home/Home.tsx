@@ -401,7 +401,7 @@ export default function HomePage() {
                 <div>
                   <p className="font-semibold">Call us</p>
                   <p className="text-sm text-espresso-foreground/70">
-                    +91 98765 43210
+                    +91 7977679691
                   </p>
                 </div>
               </div>

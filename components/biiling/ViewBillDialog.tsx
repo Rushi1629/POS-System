@@ -75,6 +75,7 @@ const ThermalReceiptPreview = ({ bill }: { bill: BillListItem }) => (
           shop no 6, BALAJI ENCLAVE, Plot no.-14, Sector 21, Kamothe, Panvel,
           Maharashtra 410209
         </div>
+        <div>7977679691</div>
         <div>9967816964</div>
         <div>{"=".repeat(32)}</div>
       </div>
@@ -145,7 +146,7 @@ const ThermalReceiptPreview = ({ bill }: { bill: BillListItem }) => (
       />
       <ReceiptPreviewRow left="Status" right={bill.paymentStatus} />
       <ReceiptPreviewRow left="Payment" right={bill.paymentMethod ?? "—"} />
-      <div className="mt-3 text-center">Thank you</div>
+      <div className="mt-3 text-center">Thank you !! Visit Again.</div>
     </div>
     <p className="max-w-[320px] text-center text-xs text-muted-foreground">
       Preview of the 80 mm receipt. Printing sends ESC/POS data over Web Serial

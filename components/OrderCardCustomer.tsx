@@ -224,7 +224,7 @@ const OrderCardCustomer = ({ order }: { order: Order }) => {
               size="sm"
               className="h-8 rounded-full"
             >
-              <a href="tel:+919967816964">
+              <a href="tel:+917977679691">
                 <Phone className="mr-1.5 h-3.5 w-3.5" /> Call Staff
               </a>
             </Button>
